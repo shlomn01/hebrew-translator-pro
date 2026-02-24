@@ -29,7 +29,7 @@ def _build_model(provider: str = "") -> BaseChatModel:
         from langchain_ollama import ChatOllama
 
         return ChatOllama(
-            model=settings.active_model_name,
+            model=settings.model_name_for(provider),
             base_url=settings.OLLAMA_BASE_URL,
             temperature=settings.MODEL_TEMPERATURE,
             num_predict=settings.MODEL_MAX_TOKENS,
@@ -39,7 +39,7 @@ def _build_model(provider: str = "") -> BaseChatModel:
         from langchain_openai import ChatOpenAI
 
         return ChatOpenAI(
-            model=settings.active_model_name,
+            model=settings.model_name_for(provider),
             api_key=settings.OPENAI_API_KEY,
             temperature=settings.MODEL_TEMPERATURE,
             max_tokens=settings.MODEL_MAX_TOKENS,
@@ -49,7 +49,7 @@ def _build_model(provider: str = "") -> BaseChatModel:
         from langchain_google_genai import ChatGoogleGenerativeAI
 
         return ChatGoogleGenerativeAI(
-            model=settings.active_model_name,
+            model=settings.model_name_for(provider),
             google_api_key=settings.GOOGLE_API_KEY,
             temperature=settings.MODEL_TEMPERATURE,
             max_output_tokens=settings.MODEL_MAX_TOKENS,
@@ -59,7 +59,7 @@ def _build_model(provider: str = "") -> BaseChatModel:
     from langchain_anthropic import ChatAnthropic
 
     return ChatAnthropic(
-        model=settings.active_model_name,
+        model=settings.model_name_for(provider),
         api_key=settings.ANTHROPIC_API_KEY,
         temperature=settings.MODEL_TEMPERATURE,
         max_tokens=settings.MODEL_MAX_TOKENS,

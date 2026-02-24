@@ -40,27 +40,34 @@ class Settings(BaseSettings):
         """Return the active LLM provider based on config and available keys."""
         if self.LLM_PROVIDER in ("anthropic", "google", "openai", "ollama"):
             return self.LLM_PROVIDER
-        # Auto-detect: prefer Ollama (free/local), then OpenAI, Google, Anthropic
-        if self.OPENAI_API_KEY:
-            return "openai"
+        # Auto-detect: prefer Google, then OpenAI, Anthropic, fallback to Ollama (free/local)
         if self.GOOGLE_API_KEY:
             return "google"
+        if self.OPENAI_API_KEY:
+            return "openai"
         if self.ANTHROPIC_API_KEY:
             return "anthropic"
         return "ollama"
+
+    _MODEL_DEFAULTS: dict[str, str] = {
+        "ollama": "llama3.2:1b",
+        "openai": "gpt-4o-mini",
+        "google": "gemini-2.0-flash",
+        "anthropic": "claude-sonnet-4-5-20250929",
+    }
 
     @property
     def active_model_name(self) -> str:
         """Return the model name, using provider-specific default if empty."""
         if self.MODEL_NAME:
             return self.MODEL_NAME
-        defaults = {
-            "ollama": "qwen2.5",
-            "openai": "gpt-4o-mini",
-            "google": "gemini-2.0-flash",
-            "anthropic": "claude-sonnet-4-5-20250929",
-        }
-        return defaults.get(self.active_provider, "claude-sonnet-4-5-20250929")
+        return self._MODEL_DEFAULTS.get(self.active_provider, "claude-sonnet-4-5-20250929")
+
+    def model_name_for(self, provider: str) -> str:
+        """Return the model name for a specific provider."""
+        if self.MODEL_NAME:
+            return self.MODEL_NAME
+        return self._MODEL_DEFAULTS.get(provider, "claude-sonnet-4-5-20250929")
 
 
 settings = Settings()
